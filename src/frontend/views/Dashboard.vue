@@ -381,6 +381,7 @@ import { currentLang, useTranslation } from '../utils/i18n.js'
 import { TIME, DEFAULT_SITE_TITLE, STORAGE, LATENCY_WINDOW } from '../utils/constants'
 import { normalizeTimestamp as normalizeMetricTimestamp } from '../utils/time.js'
 import { getServerMetricsForDisplay, getServerReportTimestamp, getServerStatus, isServerOnline } from '../utils/serverMetrics.js'
+import { normalizeHomepageLatencyNodes, normalizeHomepageLatencyOverrides } from '../../utils/latencyConfig.js'
 import { normalizeDashboardView, normalizeDisplayMode, resolveDisplayMode } from '../utils/displayMode.js'
 import { getPlaybackElapsedMs, resolvePlaybackCursor } from '../utils/playback.js'
 import { getMikusAssetUrl, isMikusThemeEnabled, normalizeThemeOptions, setMikusThemeClass } from '../utils/themeOptions.js'
@@ -410,6 +411,12 @@ const sysConfig = ref({
   custom_cu_name: appConfig?.custom_cu_name || '联通',
   custom_cm_name: appConfig?.custom_cm_name || '移动',
   custom_bd_name: appConfig?.custom_bd_name || 'BGP',
+  node_1_name: appConfig?.node_1_name || 'Node 1',
+  node_2_name: appConfig?.node_2_name || 'Node 2',
+  node_3_name: appConfig?.node_3_name || 'Node 3',
+  node_4_name: appConfig?.node_4_name || 'Node 4',
+  homepage_latency_nodes: normalizeHomepageLatencyNodes(appConfig?.homepage_latency_nodes),
+  homepage_latency_overrides: normalizeHomepageLatencyOverrides(appConfig?.homepage_latency_overrides),
   frontend_ws_timeout_minutes: normalizeLiveSocketTimeoutMinutes(appConfig?.frontend_ws_timeout_minutes),
   display_mode: 'ring',
   site_title: DEFAULT_SITE_TITLE,
@@ -976,6 +983,20 @@ const loadDashboardConfig = async () => {
       display_mode: resolveDisplayMode(config),
       frontend_ws_timeout_minutes: normalizeLiveSocketTimeoutMinutes(config?.frontend_ws_timeout_minutes),
       theme_options: normalizeThemeOptions(config?.theme_options),
+      custom_ct_name: config?.custom_ct_name || sysConfig.value.custom_ct_name,
+      custom_cu_name: config?.custom_cu_name || sysConfig.value.custom_cu_name,
+      custom_cm_name: config?.custom_cm_name || sysConfig.value.custom_cm_name,
+      custom_bd_name: config?.custom_bd_name || sysConfig.value.custom_bd_name,
+      node_1_name: config?.node_1_name || sysConfig.value.node_1_name,
+      node_2_name: config?.node_2_name || sysConfig.value.node_2_name,
+      node_3_name: config?.node_3_name || sysConfig.value.node_3_name,
+      node_4_name: config?.node_4_name || sysConfig.value.node_4_name,
+      homepage_latency_nodes: config?.homepage_latency_nodes !== undefined
+        ? normalizeHomepageLatencyNodes(config.homepage_latency_nodes)
+        : sysConfig.value.homepage_latency_nodes,
+      homepage_latency_overrides: config?.homepage_latency_overrides !== undefined
+        ? normalizeHomepageLatencyOverrides(config.homepage_latency_overrides)
+        : sysConfig.value.homepage_latency_overrides,
       latency_window: config?.latency_window || sysConfig.value.latency_window
     }
   } catch (e) {
@@ -1010,6 +1031,16 @@ const refreshData = async () => {
           custom_cu_name: data.sysConfig?.custom_cu_name || sysConfig.value.custom_cu_name,
           custom_cm_name: data.sysConfig?.custom_cm_name || sysConfig.value.custom_cm_name,
           custom_bd_name: data.sysConfig?.custom_bd_name || sysConfig.value.custom_bd_name,
+          node_1_name: data.sysConfig?.node_1_name || sysConfig.value.node_1_name,
+          node_2_name: data.sysConfig?.node_2_name || sysConfig.value.node_2_name,
+          node_3_name: data.sysConfig?.node_3_name || sysConfig.value.node_3_name,
+          node_4_name: data.sysConfig?.node_4_name || sysConfig.value.node_4_name,
+          homepage_latency_nodes: data.sysConfig?.homepage_latency_nodes !== undefined
+            ? normalizeHomepageLatencyNodes(data.sysConfig.homepage_latency_nodes)
+            : sysConfig.value.homepage_latency_nodes,
+          homepage_latency_overrides: data.sysConfig?.homepage_latency_overrides !== undefined
+            ? normalizeHomepageLatencyOverrides(data.sysConfig.homepage_latency_overrides)
+            : sysConfig.value.homepage_latency_overrides,
           frontend_ws_timeout_minutes: sysConfig.value.frontend_ws_timeout_minutes,
           display_mode: normalizeDisplayMode(data.sysConfig?.display_mode),
           site_title: sysConfig.value.site_title || DEFAULT_SITE_TITLE,
@@ -1055,6 +1086,16 @@ const refreshData = async () => {
       custom_cu_name: data.sysConfig?.custom_cu_name || sysConfig.value.custom_cu_name,
       custom_cm_name: data.sysConfig?.custom_cm_name || sysConfig.value.custom_cm_name,
       custom_bd_name: data.sysConfig?.custom_bd_name || sysConfig.value.custom_bd_name,
+      node_1_name: data.sysConfig?.node_1_name || sysConfig.value.node_1_name,
+      node_2_name: data.sysConfig?.node_2_name || sysConfig.value.node_2_name,
+      node_3_name: data.sysConfig?.node_3_name || sysConfig.value.node_3_name,
+      node_4_name: data.sysConfig?.node_4_name || sysConfig.value.node_4_name,
+      homepage_latency_nodes: data.sysConfig?.homepage_latency_nodes !== undefined
+        ? normalizeHomepageLatencyNodes(data.sysConfig.homepage_latency_nodes)
+        : sysConfig.value.homepage_latency_nodes,
+      homepage_latency_overrides: data.sysConfig?.homepage_latency_overrides !== undefined
+        ? normalizeHomepageLatencyOverrides(data.sysConfig.homepage_latency_overrides)
+        : sysConfig.value.homepage_latency_overrides,
       frontend_ws_timeout_minutes: sysConfig.value.frontend_ws_timeout_minutes,
       display_mode: normalizeDisplayMode(data.sysConfig?.display_mode),
       site_title: sysConfig.value.site_title || DEFAULT_SITE_TITLE,

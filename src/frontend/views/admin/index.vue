@@ -88,6 +88,11 @@
           >{{ trans.servers }}</button>
           <button
             class="tab-btn"
+            :class="{ active: activeTab === 'latency' }"
+            @click="activeTab = 'latency'"
+          >{{ trans.latencyManagement }}</button>
+          <button
+            class="tab-btn"
             :class="{ active: activeTab === 'settings' }"
             @click="activeTab = 'settings'"
           >{{ trans.settings }}</button>
@@ -120,6 +125,16 @@
           @open-auto-discovery="openAutoDiscoveryModal"
           @edit="openEditModal"
           @delete="openDeleteModal"
+        />
+
+        <LatencyManagementPanel
+          :trans="trans"
+          :settings="settings"
+          :servers="servers"
+          :active-tab="activeTab"
+          :saving="saving"
+          @save-settings="saveSettings"
+          @edit-server="openEditModal"
         />
 
         <SettingsPanel
@@ -382,6 +397,7 @@ import Footer from '../../components/Footer.vue'
 import HelpTooltip from '../../components/HelpTooltip.vue'
 import AdminLogin from './components/AdminLogin.vue'
 import ServerTable from './components/ServerTable.vue'
+import LatencyManagementPanel from './components/LatencyManagementPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import EditServerModal from './components/EditServerModal.vue'
 import BatchEditServersModal from './components/BatchEditServersModal.vue'
@@ -393,6 +409,7 @@ import { hasMultipleApiBases, getApiBases } from '../../utils/config.js'
 import { copyTextToClipboard } from '../../utils/clipboard.js'
 import { t, useTranslation } from '../../utils/i18n'
 import { PING_NODE_FIELDS, validatePingNode } from '../../utils/pingNode.js'
+import { DEFAULT_HOMEPAGE_LATENCY_NODES, normalizeHomepageLatencyNodes, normalizeHomepageLatencyOverrides } from '../../../utils/latencyConfig.js'
 import { normalizeDisplayMode, resolveDisplayMode } from '../../utils/displayMode.js'
 import { applyMikusThemeOptions } from '../../utils/themeOptions.js'
 import { FRONTEND_WS_TIMEOUT_MINUTES_MAX, HISTORY, STORAGE } from '../../utils/constants.js'
@@ -716,10 +733,20 @@ const settings = ref({
   custom_cu: '',
   custom_cm: '',
   custom_bd: '',
+  node_1: '',
+  node_2: '',
+  node_3: '',
+  node_4: '',
   custom_ct_name: '电信',
   custom_cu_name: '联通',
   custom_cm_name: '移动',
   custom_bd_name: 'BGP',
+  node_1_name: 'Node 1',
+  node_2_name: 'Node 2',
+  node_3_name: 'Node 3',
+  node_4_name: 'Node 4',
+  homepage_latency_nodes: [...DEFAULT_HOMEPAGE_LATENCY_NODES],
+  homepage_latency_overrides: {},
   theme_url: '',
   csp_static: '',
   csp_api: '',
@@ -1139,6 +1166,8 @@ const loadSettings = async () => {
         custom_cm_name: settingsData.custom_cm_name || '移动',
         custom_bd_name: settingsData.custom_bd_name || 'BGP',
         node_1_name: settingsData.node_1_name || 'Node 1', node_2_name: settingsData.node_2_name || 'Node 2', node_3_name: settingsData.node_3_name || 'Node 3', node_4_name: settingsData.node_4_name || 'Node 4',
+        homepage_latency_nodes: normalizeHomepageLatencyNodes(settingsData.homepage_latency_nodes),
+        homepage_latency_overrides: normalizeHomepageLatencyOverrides(settingsData.homepage_latency_overrides),
         theme_url: settingsData.theme_url || '',
         csp_static: settingsData.csp_static || '',
         csp_api: settingsData.csp_api || '',
@@ -1325,6 +1354,8 @@ const saveSettings = async () => {
       custom_cm_name: settings.value.custom_cm_name.trim(),
       custom_bd_name: settings.value.custom_bd_name.trim(),
       node_1_name: settings.value.node_1_name.trim(), node_2_name: settings.value.node_2_name.trim(), node_3_name: settings.value.node_3_name.trim(), node_4_name: settings.value.node_4_name.trim(),
+      homepage_latency_nodes: normalizeHomepageLatencyNodes(settings.value.homepage_latency_nodes, []),
+      homepage_latency_overrides: normalizeHomepageLatencyOverrides(settings.value.homepage_latency_overrides),
       csp_static: settings.value.csp_static || '',
       csp_api: settings.value.csp_api || '',
       auto_register_enabled: settings.value.auto_register_enabled ? 'true' : 'false',

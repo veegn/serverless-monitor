@@ -10,6 +10,7 @@ import { http, DEFAULT_REQUEST_TIMEOUT_MS } from './utils/http'
 import { initConfig, hasMultipleApiBases } from './utils/config'
 import { LAST_AGENT_VERSION, LAST_WORKERS_VERSION, VERSION, normalizeLiveSocketTimeoutMinutes } from './utils/api'
 import { resolveDisplayMode } from './utils/displayMode'
+import { DEFAULT_HOMEPAGE_LATENCY_NODES, normalizeHomepageLatencyNodes, normalizeHomepageLatencyOverrides } from '../utils/latencyConfig.js'
 import { getMikusAssetUrl, isMikusThemeEnabled, normalizeThemeOptions, setMikusThemeClass } from './utils/themeOptions'
 import { applyDefaultTheme } from './composables/useTheme'
 import {
@@ -149,6 +150,8 @@ async function fetchConfig() {
       node_2_name: data.node_2_name || 'Node 2',
       node_3_name: data.node_3_name || 'Node 3',
       node_4_name: data.node_4_name || 'Node 4',
+      homepage_latency_nodes: normalizeHomepageLatencyNodes(data.homepage_latency_nodes),
+      homepage_latency_overrides: normalizeHomepageLatencyOverrides(data.homepage_latency_overrides),
       version,
       last_workers_version: lastWorkersVersion,
       last_agent_version: lastAgentVersion,
@@ -171,6 +174,8 @@ async function fetchConfig() {
     turnstile_site_key: '',
     custom_ct_name: '电信', custom_cu_name: '联通', custom_cm_name: '移动', custom_bd_name: 'BGP',
     node_1_name: 'Node 1', node_2_name: 'Node 2', node_3_name: 'Node 3', node_4_name: 'Node 4',
+    homepage_latency_nodes: [...DEFAULT_HOMEPAGE_LATENCY_NODES],
+    homepage_latency_overrides: {},
     display_mode: 'ring',
     preferred_theme: 'auto',
     default_language: 'auto',

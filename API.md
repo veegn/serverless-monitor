@@ -534,6 +534,12 @@ CORS_ALLOWED_ORIGINS=https://status.example.com,https://admin.example.com
   "custom_cu_name": "联通",
   "custom_cm_name": "移动",
   "custom_bd_name": "BGP",
+  "node_1_name": "Node 1",
+  "node_2_name": "Node 2",
+  "node_3_name": "Node 3",
+  "node_4_name": "Node 4",
+  "homepage_latency_nodes": ["ct", "cu", "cm"],
+  "homepage_latency_overrides": {},
   "site_title": "My Server Monitor",
   "display_mode": "bar",
   "preferred_theme": "auto",
@@ -562,6 +568,9 @@ CORS_ALLOWED_ORIGINS=https://status.example.com,https://admin.example.com
 | `turnstile_login_enabled` | boolean | 登录是否需要 Turnstile；全局 Turnstile 开启时该值也为 `true` |
 | `turnstile_site_key` | string       | Turnstile 前端公钥；前端拿到后渲染 widget          |
 | `custom_ct_name` / `custom_cu_name` / `custom_cm_name` / `custom_bd_name` | string | Ping 指标显示名称；分别用于 CT、CU、CM、BGP，默认值为电信、联通、移动、BGP |
+| `node_1_name` .. `node_4_name` | string | 自定义节点 `node_1`~`node_4` 的显示名称，默认为 `Node 1`~`Node 4` |
+| `homepage_latency_nodes` | string[] | 内置前台首屏默认展示的延迟测试节点 key 顺序列表（取值自 `ct`、`cu`、`cm`、`bd`、`node_1`~`node_4`，默认 `["ct","cu","cm"]`）；不影响第三方主题及 `theme_options` |
+| `homepage_latency_overrides` | object | 按服务器 ID 覆写内置前台首屏展示节点列表，如 `{"<serverId>":["node_1","node_2"]}`；未设置时跟随 `homepage_latency_nodes` |
 | `site_title`         | string       | 站点标题                                         |
 | `display_mode`       | string       | 内置前端显示模式：`bar` / `ring` / `table`        |
 | `preferred_theme`    | string       | 默认外观：`auto` 跟随系统 / `dark` 深色 / `light` 浅色 |

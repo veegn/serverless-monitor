@@ -3,7 +3,7 @@ import { checkAuth, simpleAuthResponse } from '../middleware/auth.js';
 import { ServerService } from '../services/ServerService.js';
 import { getAllServers, getServerDetail, getMetricsHistoryCache, setMetricsHistoryCache, getCacheDuration } from '../utils/cache.js';
 import { mergeMetricsIntoServer, coerceNumericMetricFields, OFFLINE_REPORT_THRESHOLD_MS, zeroOfflineMetrics } from '../utils/metrics.js';
-import { normalizeLongHistoryPoints, loadSettingsScope, debug } from '../utils/settings.js';
+import { normalizeHomepageLatencyNodes, normalizeHomepageLatencyOverrides, normalizeLongHistoryPoints, loadSettingsScope, debug } from '../utils/settings.js';
 import { HISTORY_RANGES, historySampling } from '../utils/historyPolicy.js';
 import { AppError, createSuccessResponse, createBadRequestResponse, createNotFoundResponse, createUnauthorizedResponse } from '../utils/errors.js';
 import {
@@ -356,6 +356,12 @@ export class DashboardController {
         custom_cu_name: sys.custom_cu_name || '联通',
         custom_cm_name: sys.custom_cm_name || '移动',
         custom_bd_name: sys.custom_bd_name || 'BGP',
+        node_1_name: sys.node_1_name || 'Node 1',
+        node_2_name: sys.node_2_name || 'Node 2',
+        node_3_name: sys.node_3_name || 'Node 3',
+        node_4_name: sys.node_4_name || 'Node 4',
+        homepage_latency_nodes: normalizeHomepageLatencyNodes(sys.homepage_latency_nodes),
+        homepage_latency_overrides: normalizeHomepageLatencyOverrides(sys.homepage_latency_overrides),
         display_mode: sys.display_mode || 'bar',
         latency_window: {
           points: DASHBOARD_LATENCY_WINDOW_POINTS,

@@ -4,6 +4,7 @@ import { DEFAULT_SITE_TITLE, FRONTEND_WS_TIMEOUT_MINUTES_MAX, LATENCY_WINDOW, ST
 import { ref } from 'vue'
 import { normalizeTimestamp } from './time.js'
 import { TIME } from './constants'
+import { DEFAULT_HOMEPAGE_LATENCY_NODES, normalizeHomepageLatencyNodes, normalizeHomepageLatencyOverrides } from '../../utils/latencyConfig.js'
 import { resolveDisplayMode } from './displayMode.js'
 
 export { isServerOnline } from './serverMetrics.js'
@@ -313,6 +314,16 @@ const createEmptyMergedData = () => ({
     show_expire: true,
     show_tf: true,
     show_three_net_details: true,
+    custom_ct_name: '电信',
+    custom_cu_name: '联通',
+    custom_cm_name: '移动',
+    custom_bd_name: 'BGP',
+    node_1_name: 'Node 1',
+    node_2_name: 'Node 2',
+    node_3_name: 'Node 3',
+    node_4_name: 'Node 4',
+    homepage_latency_nodes: [...DEFAULT_HOMEPAGE_LATENCY_NODES],
+    homepage_latency_overrides: {},
     display_mode: 'ring',
     site_title: DEFAULT_SITE_TITLE,
     latency_window: {
@@ -365,6 +376,23 @@ const mergeSiteResult = (mergedData, { data, error, status, baseUrl }, multiSite
       show_expire: data.sysConfig.show_expire ?? mergedData.sysConfig.show_expire,
       show_tf: data.sysConfig.show_tf ?? mergedData.sysConfig.show_tf,
       show_three_net_details: data.sysConfig.show_three_net_details ?? mergedData.sysConfig.show_three_net_details,
+      custom_ct_name: data.sysConfig.custom_ct_name ?? mergedData.sysConfig.custom_ct_name,
+      custom_cu_name: data.sysConfig.custom_cu_name ?? mergedData.sysConfig.custom_cu_name,
+      custom_cm_name: data.sysConfig.custom_cm_name ?? mergedData.sysConfig.custom_cm_name,
+      custom_bd_name: data.sysConfig.custom_bd_name ?? mergedData.sysConfig.custom_bd_name,
+      node_1_name: data.sysConfig.node_1_name ?? mergedData.sysConfig.node_1_name,
+      node_2_name: data.sysConfig.node_2_name ?? mergedData.sysConfig.node_2_name,
+      node_3_name: data.sysConfig.node_3_name ?? mergedData.sysConfig.node_3_name,
+      node_4_name: data.sysConfig.node_4_name ?? mergedData.sysConfig.node_4_name,
+      homepage_latency_nodes: data.sysConfig.homepage_latency_nodes !== undefined
+        ? normalizeHomepageLatencyNodes(data.sysConfig.homepage_latency_nodes)
+        : mergedData.sysConfig.homepage_latency_nodes,
+      homepage_latency_overrides: data.sysConfig.homepage_latency_overrides !== undefined
+        ? {
+            ...mergedData.sysConfig.homepage_latency_overrides,
+            ...normalizeHomepageLatencyOverrides(data.sysConfig.homepage_latency_overrides)
+          }
+        : mergedData.sysConfig.homepage_latency_overrides,
       display_mode: resolveDisplayMode(data.sysConfig, mergedData.sysConfig.display_mode),
       site_title: multiSite ? localTitle : mergedData.sysConfig.site_title,
       latency_window: data.sysConfig.latency_window ?? mergedData.sysConfig.latency_window

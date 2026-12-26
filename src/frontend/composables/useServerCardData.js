@@ -5,24 +5,25 @@ import { currentLang, useTranslation } from '../utils/i18n'
 import { LATENCY_WINDOW, PING } from '../utils/constants'
 import { formatBillingPrice } from '../utils/server.js'
 import { getServerStatus } from '../utils/serverMetrics.js'
+import {
+  DEFAULT_HOMEPAGE_LATENCY_NODES,
+  LATENCY_NODE_DEF_MAP,
+  resolveHomepageLatencyNodes
+} from '../../utils/latencyConfig.js'
 
 export const DEFAULT_SERVER_CARD_CONFIG = {
   show_price: true,
   show_expire: true,
   show_tf: true,
   show_three_net_details: true,
+  homepage_latency_nodes: [...DEFAULT_HOMEPAGE_LATENCY_NODES],
+  homepage_latency_overrides: {},
   latency_window: {
     points: LATENCY_WINDOW.POINTS,
     hours: LATENCY_WINDOW.HOURS
   },
   display_mode: 'ring'
 }
-
-const THREE_NET_DEFS = [
-  { key: 'ct', pingField: 'ping_ct', lossField: 'loss_ct', labelKey: 'pingCt', fallbackLabel: 'CT' },
-  { key: 'cu', pingField: 'ping_cu', lossField: 'loss_cu', labelKey: 'pingCu', fallbackLabel: 'CU' },
-  { key: 'cm', pingField: 'ping_cm', lossField: 'loss_cm', labelKey: 'pingCm', fallbackLabel: 'CM' }
-]
 
 const DEFAULT_THREE_NET_POINT_COUNT = LATENCY_WINDOW.POINTS
 
@@ -374,10 +375,24 @@ export function useServerCardData(props) {
     return Math.max(pingCount, lossCount, getLatencyWindowConfigPointCount())
   }
 
-  const threeNetDetails = computed(() => THREE_NET_DEFS
-    .map(def => {
-      const customName = props.sysConfig?.[`custom_${def.key}_name`]
-      const label = String(customName || trans.value[def.labelKey] || def.fallbackLabel)
+  const selectedHomepageLatency = computed(() => resolveHomepageLatencyNodes(props.server, props.sysConfig))
+
+  const selectedLatencyDefs = computed(() => selectedHomepageLatency.value.nodes
+    .map(key => LATENCY_NODE_DEF_MAP[key])
+    .filter(Boolean))
+
+  const resolveLatencyLabel = (def) => {
+    const customName = props.sysConfig?.[def.nameField] ?? props.server?.[def.nameField]
+    if (typeof customName === 'string' && customName.trim()) {
+      return customName.trim()
+    }
+    return String(trans.value[def.labelKey] || def.fallbackName || def.shortLabel)
+  }
+
+  const threeNetDetails = computed(() => {
+    const { isOverride } = selectedHomepageLatency.value
+    const rows = selectedLatencyDefs.value.map(def => {
+      const label = resolveLatencyLabel(def)
       const pingSeries = getLatencySeries('ping', def.key)
       const lossSeries = getLatencySeries('loss', def.key)
       const pointCount = Math.max(pingSeries.length, lossSeries.length, getLatencyWindowPointCount())
@@ -409,6 +424,7 @@ export function useServerCardData(props) {
         (typeof point.ping === 'number' && Number.isFinite(point.ping)) ||
         (typeof point.loss === 'number' && Number.isFinite(point.loss))
       ))
+      const disabled = isPingDisabled(props.server[def.pingField]) && !hasMeasuredPoint
 
       return {
         ...def,
@@ -416,23 +432,22 @@ export function useServerCardData(props) {
         latestPing: getLatestSeriesValue(pingSeries, props.server[def.pingField]),
         averageLoss: getAverageSeriesValue(lossSeries, props.server[def.lossField]),
         title: hasMeasuredPoint ? '' : `${label} ${trans.value.offline}`,
+        disabled,
         points
       }
     })
-  )
+    return isOverride ? rows : rows.filter(row => !row.disabled)
+  })
 
   const hasThreeNetDetails = computed(() => threeNetDetails.value.length > 0)
 
-  const pingList = computed(() => [
-    { label: 'CT', value: props.server.ping_ct },
-    { label: 'CU', value: props.server.ping_cu },
-    { label: 'CM', value: props.server.ping_cm },
-    { label: 'BGP', value: props.server.ping_bd },
-    { label: props.server.node_1_name || 'Node 1', value: props.server.ping_node_1 },
-    { label: props.server.node_2_name || 'Node 2', value: props.server.ping_node_2 },
-    { label: props.server.node_3_name || 'Node 3', value: props.server.ping_node_3 },
-    { label: props.server.node_4_name || 'Node 4', value: props.server.ping_node_4 }
-  ].filter(ping => !isPingDisabled(ping.value)))
+  const pingList = computed(() => selectedLatencyDefs.value
+    .map(def => ({
+      key: def.key,
+      label: resolveLatencyLabel(def),
+      value: props.server[def.pingField]
+    }))
+    .filter(ping => !isPingDisabled(ping.value)))
 
   const hasPingData = computed(() => pingList.value.length > 0)
 

@@ -11,9 +11,19 @@ import { readGroupedSettings, saveGroupedSettings, ensureGroupedJwtSecret, ensur
 export { APPEARANCE_FIELDS } from './settingFields.js';
 import { LONG_HISTORY_POINT_OPTIONS, DEFAULT_LONG_HISTORY_POINTS } from './historyPolicy.js';
 export { LONG_HISTORY_POINT_OPTIONS, DEFAULT_LONG_HISTORY_POINTS } from './historyPolicy.js';
+import {
+  DEFAULT_HOMEPAGE_LATENCY_NODES,
+  normalizeHomepageLatencyNodes,
+  normalizeHomepageLatencyOverrides
+} from './latencyConfig.js';
+export {
+  DEFAULT_HOMEPAGE_LATENCY_NODES,
+  normalizeHomepageLatencyNodes,
+  normalizeHomepageLatencyOverrides
+} from './latencyConfig.js';
 
 
-export const SITE_FIELDS = ['is_public', 'show_price', 'show_expire', 'show_tf', 'show_three_net_details', 'wss_report_enabled', 'frontend_ws_timeout_minutes', 'long_history_points', 'tg_notify', 'tg_bot_token', 'tg_chat_id', 'notification_timezone', 'notification_language', 'expire_notification_time', 'notification_webhook_enabled', 'notification_webhook_url', 'notification_webhook_method', 'notification_webhook_format', 'notification_webhook_headers', 'notification_webhook_body', 'notification_template', 'turnstile_enabled', 'turnstile_login_enabled', 'turnstile_site_key', 'turnstile_secret_key', 'jwt_secret', 'username', 'password', 'cloudflare_account_id', 'cloudflare_token', 'custom_ct', 'custom_cu', 'custom_cm', 'custom_bd', 'node_1', 'node_2', 'node_3', 'node_4', 'custom_ct_name', 'custom_cu_name', 'custom_cm_name', 'custom_bd_name', 'node_1_name', 'node_2_name', 'node_3_name', 'node_4_name', 'expire_reminder', 'resource_alert_rules', 'traffic_alert_threshold', 'theme_url', 'auto_register_enabled', 'auto_register_default_group', 'auto_register_token', 'auto_register_token_expires'];
+export const SITE_FIELDS = ['is_public', 'show_price', 'show_expire', 'show_tf', 'show_three_net_details', 'wss_report_enabled', 'frontend_ws_timeout_minutes', 'long_history_points', 'tg_notify', 'tg_bot_token', 'tg_chat_id', 'notification_timezone', 'notification_language', 'expire_notification_time', 'notification_webhook_enabled', 'notification_webhook_url', 'notification_webhook_method', 'notification_webhook_format', 'notification_webhook_headers', 'notification_webhook_body', 'notification_template', 'turnstile_enabled', 'turnstile_login_enabled', 'turnstile_site_key', 'turnstile_secret_key', 'jwt_secret', 'username', 'password', 'cloudflare_account_id', 'cloudflare_token', 'custom_ct', 'custom_cu', 'custom_cm', 'custom_bd', 'node_1', 'node_2', 'node_3', 'node_4', 'custom_ct_name', 'custom_cu_name', 'custom_cm_name', 'custom_bd_name', 'node_1_name', 'node_2_name', 'node_3_name', 'node_4_name', 'homepage_latency_nodes', 'homepage_latency_overrides', 'expire_reminder', 'resource_alert_rules', 'traffic_alert_threshold', 'theme_url', 'auto_register_enabled', 'auto_register_default_group', 'auto_register_token', 'auto_register_token_expires'];
 
 export const TG_NOTIFY_MINUTES_MIN = 2;
 export const TG_NOTIFY_MINUTES_MAX = 30;
@@ -129,6 +139,8 @@ const defaults = {
   node_2_name: 'Node 2',
   node_3_name: 'Node 3',
   node_4_name: 'Node 4',
+  homepage_latency_nodes: [...DEFAULT_HOMEPAGE_LATENCY_NODES],
+  homepage_latency_overrides: {},
   expire_reminder: '0',
   resource_alert_rules: [],
   traffic_alert_threshold: '0',
@@ -690,6 +702,8 @@ function normalizeStoredSite(siteOptions) {
   siteOptions.long_history_points = normalizeLongHistoryPoints(siteOptions.long_history_points);
   siteOptions.resource_alert_rules = normalizeResourceAlertRules(siteOptions.resource_alert_rules);
   siteOptions.show_three_net_details = normalizeBooleanSetting(siteOptions.show_three_net_details, defaults.show_three_net_details);
+  siteOptions.homepage_latency_nodes = normalizeHomepageLatencyNodes(siteOptions.homepage_latency_nodes);
+  siteOptions.homepage_latency_overrides = normalizeHomepageLatencyOverrides(siteOptions.homepage_latency_overrides);
   siteOptions.wss_report_enabled = normalizeBooleanSetting(siteOptions.wss_report_enabled, defaults.wss_report_enabled);
   siteOptions.frontend_ws_timeout_minutes = normalizeFrontendWsTimeoutMinutes(siteOptions.frontend_ws_timeout_minutes);
   siteOptions.notification_webhook_enabled = normalizeBooleanSetting(siteOptions.notification_webhook_enabled);

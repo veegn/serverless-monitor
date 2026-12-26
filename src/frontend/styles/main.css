@@ -1487,6 +1487,7 @@ body::before {
 /* Ping row — ring card */
 .server-card-ping-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-top: 12px;
@@ -1603,8 +1604,9 @@ body::before {
    -------------------------------------------------------------------------- */
 .ping-panel {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-around;
-    gap: 4px;
+    gap: 6px 4px;
     padding: 8px;
     background: var(--bg-secondary);
     border-radius: 4px;
@@ -2494,6 +2496,346 @@ body::before {
 
 .ping-node-item .text-red {
     margin-bottom: 0;
+}
+
+.ping-node-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.ping-node-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.latency-slot-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--accent-cyan);
+}
+
+.latency-status-dot {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.latency-status-dot.active {
+    color: var(--accent-green);
+}
+
+.ping-node-home-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.latency-display-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.latency-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.latency-node-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.latency-node-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.latency-node-pill:hover {
+    border-color: var(--accent-blue);
+    color: var(--text-primary);
+}
+
+.latency-node-pill.active {
+    border-color: var(--accent-green);
+    background: rgba(0, 212, 170, 0.1);
+    color: var(--text-primary);
+}
+
+.latency-node-pill.unconfigured:not(.active) {
+    opacity: 0.78;
+}
+
+.latency-node-pill-slot {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+}
+
+.latency-node-pill-name {
+    font-weight: 600;
+}
+
+.latency-node-pill-order {
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--accent-green);
+    color: #0b1116;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.latency-node-pill-muted {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.latency-order-box {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-primary);
+    margin-bottom: 12px;
+}
+
+.latency-order-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.latency-order-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.latency-order-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    font-size: 12px;
+}
+
+.latency-order-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: rgba(0, 212, 170, 0.16);
+    color: var(--accent-green);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.latency-order-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.latency-order-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.latency-order-btn {
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    border-radius: 3px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.latency-order-btn:hover:not(:disabled) {
+    border-color: var(--accent-blue);
+    color: var(--text-primary);
+}
+
+.latency-order-btn.is-danger:hover:not(:disabled) {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+}
+
+.latency-order-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.latency-compat-note {
+    margin: 0;
+    font-size: 12px;
+}
+
+.latency-server-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.latency-server-search {
+    max-width: 320px;
+    flex: 1 1 220px;
+}
+
+.latency-server-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.latency-stat-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.latency-server-name-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.latency-server-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.latency-server-group {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.latency-mode-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+}
+
+.latency-mode-badge.is-tcp {
+    color: var(--accent-blue);
+    background: rgba(77, 166, 255, 0.1);
+}
+
+.latency-mode-badge.is-icmp {
+    color: var(--accent-yellow);
+    background: rgba(255, 184, 112, 0.12);
+}
+
+.latency-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.latency-mini-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.latency-mini-chip.is-custom {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.latency-override-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.latency-override-badge.is-inherit {
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+}
+
+.latency-override-badge.is-custom {
+    background: rgba(0, 212, 170, 0.14);
+    color: var(--accent-green);
+}
+
+.latency-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.latency-override-editor-row td {
+    background: var(--bg-primary);
+    padding: 12px 14px;
+}
+
+.latency-override-editor-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
 }
 
 .section-title {
@@ -5153,6 +5495,10 @@ body.mikus-theme .mikus-stats-mascot-img {
 
     .ping-node-fields {
         grid-template-columns: minmax(90px, 34%) minmax(0, 1fr);
+    }
+
+    .latency-server-search {
+        max-width: 100%;
     }
 
     .batch-edit-grid {

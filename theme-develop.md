@@ -219,6 +219,8 @@ Headers: (可选) Authorization: Bearer <jwt>, X-Turnstile-Token / X-Turnstile-V
 | `turnstile_login_enabled` | boolean | 是否启用登录页人机验证 |
 | `turnstile_site_key` | string       | Turnstile 前端公钥  |
 | `custom_ct_name` / `custom_cu_name` / `custom_cm_name` / `custom_bd_name` | string | Ping 指标显示名称；分别用于 CT、CU、CM、BGP |
+| `node_1_name` .. `node_4_name` | string | 自定义节点 `node_1`~`node_4` 显示名称，默认 `Node 1`~`Node 4` |
+| `homepage_latency_nodes` / `homepage_latency_overrides` | string[] / object | 内置前台首屏延迟展示的默认节点顺序与按服务器 ID 覆写配置；不影响 `theme_options` 与 `/api/servers` 原始 8 节点延迟数据，第三方主题可按需忽略或参考 |
 | `site_title`         | string       | 站点标题 |
 | `preferred_theme`    | string       | 默认外观：`auto` 跟随系统 / `dark` 深色 / `light` 浅色 |
 | `default_language`   | string       | 默认语言：`auto` 按浏览器语言自动选择中文或英文 / `zh` 中文 / `en` 英文 |

@@ -12,6 +12,8 @@ import {
   loadSettingsScope,
   loadAppearanceOptions,
   normalizeFrontendWsTimeoutMinutes,
+  normalizeHomepageLatencyNodes,
+  normalizeHomepageLatencyOverrides,
   normalizeLongHistoryPoints,
   debug
 } from './utils/settings.js';
@@ -181,6 +183,8 @@ export class ServerlessMonitorApp {
       node_2_name: sys.node_2_name || 'Node 2',
       node_3_name: sys.node_3_name || 'Node 3',
       node_4_name: sys.node_4_name || 'Node 4',
+      homepage_latency_nodes: normalizeHomepageLatencyNodes(sys.homepage_latency_nodes),
+      homepage_latency_overrides: normalizeHomepageLatencyOverrides(sys.homepage_latency_overrides),
       site_title: appearanceOptions.site_title || '',
       display_mode: appearanceOptions.display_mode || 'bar',
       preferred_theme: appearanceOptions.preferred_theme || 'auto',

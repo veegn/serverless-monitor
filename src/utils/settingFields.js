@@ -9,7 +9,7 @@ export const SETTINGS_GROUPS = Object.freeze({
   'settings.security': ['turnstile_enabled', 'turnstile_login_enabled', 'turnstile_site_key', 'turnstile_secret_key', 'jwt_secret'],
   'settings.account': ['username', 'password'],
   'settings.registration': ['auto_register_enabled', 'auto_register_default_group', 'auto_register_token', 'auto_register_token_expires'],
-  'settings.probes': ['custom_ct', 'custom_cu', 'custom_cm', 'custom_bd', 'node_1', 'node_2', 'node_3', 'node_4', 'custom_ct_name', 'custom_cu_name', 'custom_cm_name', 'custom_bd_name', 'node_1_name', 'node_2_name', 'node_3_name', 'node_4_name'],
+  'settings.probes': ['custom_ct', 'custom_cu', 'custom_cm', 'custom_bd', 'node_1', 'node_2', 'node_3', 'node_4', 'custom_ct_name', 'custom_cu_name', 'custom_cm_name', 'custom_bd_name', 'node_1_name', 'node_2_name', 'node_3_name', 'node_4_name', 'homepage_latency_nodes', 'homepage_latency_overrides'],
   'settings.notifications': ['tg_bot_token', 'tg_chat_id', 'notification_timezone', 'notification_language', 'notification_template', 'notification_webhook_enabled', 'notification_webhook_url', 'notification_webhook_method', 'notification_webhook_format', 'notification_webhook_headers', 'notification_webhook_body'],
   'settings.alerts': ['tg_notify', 'expire_reminder', 'expire_notification_time', 'resource_alert_rules', 'traffic_alert_threshold'],
   'settings.cloudflare': ['cloudflare_account_id', 'cloudflare_token'],
