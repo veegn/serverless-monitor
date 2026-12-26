@@ -176,8 +176,11 @@
                     </div>
                   </td>
                   <td>
-                    <span class="latency-mode-badge" :class="server.ping_mode === 'icmp' ? 'is-icmp' : 'is-tcp'">
-                      {{ server.ping_mode === 'icmp' ? 'ICMP' : 'TCP' }}
+                    <span
+                      class="latency-mode-badge"
+                      :class="getServerProbeState(server).ping_mode === 'icmp' ? 'is-icmp' : 'is-tcp'"
+                    >
+                      {{ getServerProbeState(server).ping_mode === 'icmp' ? 'ICMP' : 'TCP' }}
                     </span>
                   </td>
                   <td>
@@ -217,15 +220,18 @@
                       <button
                         type="button"
                         class="btn btn-sm"
-                        :class="{ 'btn-primary': expandedServerId === server.id }"
-                        @click="toggleOverrideEditor(server.id)"
+                        :class="{ 'btn-primary': isEditorOpen(server.id, 'homepage') }"
+                        :aria-expanded="isEditorOpen(server.id, 'homepage')"
+                        @click="toggleRowEditor(server.id, 'homepage')"
                       >
                         {{ trans.homepageDisplayBtn }}
                       </button>
                       <button
                         type="button"
-                        class="btn btn-sm btn-blue"
-                        @click="$emit('edit-server', server)"
+                        class="btn btn-sm"
+                        :class="{ 'btn-primary': isEditorOpen(server.id, 'probe') }"
+                        :aria-expanded="isEditorOpen(server.id, 'probe')"
+                        @click="toggleRowEditor(server.id, 'probe')"
                       >
                         {{ trans.editProbeBtn }}
                       </button>
@@ -234,7 +240,7 @@
                 </tr>
 
                 <!-- 展开的单机首屏展示节点覆写编辑器 -->
-                <tr v-if="expandedServerId === server.id" class="latency-override-editor-row">
+                <tr v-if="isEditorOpen(server.id, 'homepage')" class="latency-override-editor-row">
                   <td colspan="5">
                     <div class="latency-override-editor">
                       <div class="latency-override-editor-head">
@@ -318,6 +324,99 @@
                     </div>
                   </td>
                 </tr>
+
+                <!-- 展开的单机探测节点内联编辑器（与首屏展示操作方式保持一致） -->
+                <tr v-if="isEditorOpen(server.id, 'probe')" class="latency-override-editor-row">
+                  <td colspan="5">
+                    <div class="latency-override-editor">
+                      <div class="latency-override-editor-head">
+                        <span>
+                          <strong>{{ server.name }}</strong> · {{ trans.serverProbeEditTitle }}
+                        </span>
+                        <div class="latency-quick-actions">
+                          <div class="latency-mode-switch" role="group" :aria-label="trans.pingMode">
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              :class="{ 'btn-primary': getServerProbeState(server).ping_mode !== 'icmp' }"
+                              @click="updateServerProbeField(server, 'ping_mode', 'tcp')"
+                            >TCP</button>
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              :class="{ 'btn-primary': getServerProbeState(server).ping_mode === 'icmp' }"
+                              @click="updateServerProbeField(server, 'ping_mode', 'icmp')"
+                            >ICMP</button>
+                          </div>
+                          <button
+                            type="button"
+                            class="btn btn-sm"
+                            :disabled="!hasServerCustomProbe(server)"
+                            @click="resetServerProbeToGlobal(server)"
+                          >
+                            {{ trans.resetFollowGlobal }}
+                          </button>
+                        </div>
+                      </div>
+
+                      <p
+                        v-if="getServerProbeState(server).ping_mode === 'icmp'"
+                        class="text-muted text-sm mb-2"
+                      >
+                        {{ trans.pingModeIcmpRootHint }}
+                      </p>
+
+                      <div class="ping-node-grid">
+                        <div v-for="def in LATENCY_NODE_DEFS" :key="def.key" class="ping-node-item">
+                          <div class="ping-node-item-head">
+                            <div class="ping-node-item-meta">
+                              <span class="latency-slot-tag">{{ def.shortLabel }}</span>
+                              <span class="latency-node-pill-name">{{ getNodeLabel(def) }}</span>
+                              <span
+                                class="latency-status-dot"
+                                :class="getServerProbeNodeStatusClass(server, def)"
+                              >
+                                {{ getServerProbeNodeStatusText(server, def) }}
+                              </span>
+                            </div>
+                            <div class="latency-probe-node-actions">
+                              <button
+                                type="button"
+                                class="latency-inline-chip-btn"
+                                :class="{ active: isServerTargetExplicitlyDisabled(server, def) }"
+                                @click="toggleServerProbeNodeDisabled(server, def)"
+                              >
+                                {{ trans.disableNodeBtn }}
+                              </button>
+                              <button
+                                type="button"
+                                class="latency-inline-chip-btn"
+                                :disabled="!getServerProbeFieldValue(server, def.targetField)"
+                                @click="updateServerProbeField(server, def.targetField, '')"
+                              >
+                                {{ trans.followGlobal }}
+                              </button>
+                            </div>
+                          </div>
+
+                          <input
+                            type="text"
+                            autocomplete="off"
+                            :value="getServerProbeFieldValue(server, def.targetField)"
+                            :class="['form-input', { 'input-invalid': getServerProbeFieldError(server, def.targetField) }]"
+                            :placeholder="getServerProbePlaceholder(def)"
+                            @input="updateServerProbeField(server, def.targetField, $event.target.value.trim())"
+                          >
+                          <p v-if="getServerProbeFieldError(server, def.targetField)" class="text-red text-sm mt-1">
+                            {{ getServerProbeFieldError(server, def.targetField) }}
+                          </p>
+                        </div>
+                      </div>
+
+                      <p class="text-muted text-sm mt-2 no-margin">{{ trans.serverProbeEditHint }}</p>
+                    </div>
+                  </td>
+                </tr>
               </template>
             </tbody>
           </table>
@@ -331,7 +430,7 @@
         type="button"
         @click="$emit('save-settings')"
         class="btn btn-primary btn-lg"
-        :disabled="saving || hasPingNodeErrors"
+        :disabled="saving || hasPingNodeErrors || hasServerProbeErrors"
         style="display: inline-flex; align-items: center; gap: 8px;"
       >
         <AppIcon :name="saving ? 'spinner' : 'save'" :size="16" />
@@ -358,14 +457,16 @@ const props = defineProps({
   trans: { type: Object, required: true },
   settings: { type: Object, required: true },
   servers: { type: Array, default: () => [] },
+  serverProbeDrafts: { type: Object, default: () => ({}) },
   activeTab: { type: String, default: 'latency' },
   saving: { type: Boolean, default: false }
 })
 
-defineEmits(['save-settings', 'edit-server'])
+const emit = defineEmits(['save-settings', 'update:server-probe-drafts'])
 
 const serverSearch = ref('')
 const expandedServerId = ref(null)
+const expandedEditorMode = ref(null)
 
 const pingNodeErrorMessage = computed(() => (
   props.trans.invalidPingNodeFormat || 'Use domain, IPv4, or host:port. Port must be 1-65535.'
@@ -379,6 +480,10 @@ const pingNodeErrors = computed(() => Object.fromEntries(
 ))
 
 const hasPingNodeErrors = computed(() => Object.values(pingNodeErrors.value).some(Boolean))
+
+const hasServerProbeErrors = computed(() => Object.values(props.serverProbeDrafts || {}).some(draft => (
+  PING_NODE_FIELDS.some(field => !validatePingNode(draft?.[field]).valid)
+)))
 
 const globalHomepageNodes = computed(() => normalizeHomepageLatencyNodes(props.settings.homepage_latency_nodes))
 
@@ -439,8 +544,68 @@ const clearHomepageNodes = () => {
   updateGlobalHomepageNodes([])
 }
 
+const normalizeRawProbeField = (value) => (
+  value === 0 || value === '0' ? '0' : String(value ?? '').trim()
+)
+
+const createServerProbeSnapshot = (server) => ({
+  ping_mode: server?.ping_mode === 'icmp' ? 'icmp' : 'tcp',
+  ...Object.fromEntries(PING_NODE_FIELDS.map(field => [field, normalizeRawProbeField(server?.[field])]))
+})
+
+const isProbeSnapshotEqual = (a, b) => (
+  a.ping_mode === b.ping_mode &&
+  PING_NODE_FIELDS.every(field => a[field] === b[field])
+)
+
+const getServerProbeState = (server) => {
+  const draft = props.serverProbeDrafts?.[server?.id]
+  return draft ? draft : createServerProbeSnapshot(server)
+}
+
+const getServerProbeFieldValue = (server, field) => getServerProbeState(server)[field] ?? ''
+
+const getServerProbeFieldError = (server, field) => {
+  const value = getServerProbeFieldValue(server, field)
+  return validatePingNode(value).valid ? '' : pingNodeErrorMessage.value
+}
+
+const getServerProbePlaceholder = (def) => (
+  String(props.settings?.[def.targetField] || '').trim() || def.defaultPlaceholder
+)
+
+const updateServerProbeSnapshot = (server, nextState) => {
+  const base = createServerProbeSnapshot(server)
+  const nextDrafts = { ...(props.serverProbeDrafts || {}) }
+  if (isProbeSnapshotEqual(base, nextState)) {
+    delete nextDrafts[server.id]
+  } else {
+    nextDrafts[server.id] = nextState
+  }
+  emit('update:server-probe-drafts', nextDrafts)
+}
+
+const updateServerProbeField = (server, field, value) => {
+  const current = { ...getServerProbeState(server) }
+  current[field] = field === 'ping_mode' ? (value === 'icmp' ? 'icmp' : 'tcp') : value
+  updateServerProbeSnapshot(server, current)
+}
+
+const toggleServerProbeNodeDisabled = (server, def) => {
+  const isDisabled = isServerTargetExplicitlyDisabled(server, def)
+  updateServerProbeField(server, def.targetField, isDisabled ? '' : '0')
+}
+
+const resetServerProbeToGlobal = (server) => {
+  const nextState = {
+    ping_mode: 'tcp',
+    ...Object.fromEntries(PING_NODE_FIELDS.map(field => [field, '']))
+  }
+  updateServerProbeSnapshot(server, nextState)
+}
+
 const isServerTargetExplicitlyDisabled = (server, def) => {
-  const raw = server?.[def.targetField]
+  const raw = getServerProbeFieldValue(server, def.targetField)
   return raw === 0 || raw === '0'
 }
 
@@ -448,7 +613,7 @@ const resolveEffectiveServerTarget = (server, def) => {
   if (isServerTargetExplicitlyDisabled(server, def)) {
     return { active: false, target: '', isCustom: true }
   }
-  const serverTarget = String(server?.[def.targetField] ?? '').trim()
+  const serverTarget = String(getServerProbeFieldValue(server, def.targetField)).trim()
   if (serverTarget) {
     return { active: true, target: serverTarget, isCustom: true }
   }
@@ -457,6 +622,18 @@ const resolveEffectiveServerTarget = (server, def) => {
     return { active: true, target: globalTarget, isCustom: false }
   }
   return { active: false, target: '', isCustom: false }
+}
+
+const getServerProbeNodeStatusText = (server, def) => {
+  if (isServerTargetExplicitlyDisabled(server, def)) return props.trans.disabled
+  if (String(getServerProbeFieldValue(server, def.targetField)).trim()) return props.trans.custom
+  return isGlobalTargetConfigured(def) ? props.trans.followGlobal : props.trans.notConfigured
+}
+
+const getServerProbeNodeStatusClass = (server, def) => {
+  if (isServerTargetExplicitlyDisabled(server, def)) return 'is-disabled'
+  if (String(getServerProbeFieldValue(server, def.targetField)).trim()) return 'is-custom'
+  return isGlobalTargetConfigured(def) ? 'active' : ''
 }
 
 const isServerTargetActive = (server, def) => resolveEffectiveServerTarget(server, def).active
@@ -474,13 +651,13 @@ const getEffectiveServerProbes = (server) => LATENCY_NODE_DEFS
   })
   .filter(Boolean)
 
-const hasServerCustomProbe = (server) => (
-  server?.ping_mode === 'icmp' ||
-  LATENCY_NODE_DEFS.some(def => {
-    const raw = server?.[def.targetField]
-    return raw !== null && raw !== undefined && String(raw).trim() !== ''
-  })
-)
+const hasServerCustomProbe = (server) => {
+  const state = getServerProbeState(server)
+  return (
+    state.ping_mode === 'icmp' ||
+    LATENCY_NODE_DEFS.some(def => String(state[def.targetField] ?? '').trim() !== '')
+  )
+}
 
 const hasServerHomepageOverride = (serverId) => (
   Boolean(homepageOverrides.value[serverId]?.length)
@@ -545,8 +722,18 @@ const applyServerActiveProbesToHomepage = (server) => {
   }
 }
 
-const toggleOverrideEditor = (serverId) => {
-  expandedServerId.value = expandedServerId.value === serverId ? null : serverId
+const isEditorOpen = (serverId, mode) => (
+  expandedServerId.value === serverId && expandedEditorMode.value === mode
+)
+
+const toggleRowEditor = (serverId, mode) => {
+  if (isEditorOpen(serverId, mode)) {
+    expandedServerId.value = null
+    expandedEditorMode.value = null
+    return
+  }
+  expandedServerId.value = serverId
+  expandedEditorMode.value = mode
 }
 
 const filteredServers = computed(() => {
@@ -563,5 +750,5 @@ const customProbeServerCount = computed(() => props.servers.filter(hasServerCust
 
 const customHomepageServerCount = computed(() => props.servers.filter(server => hasServerHomepageOverride(server.id)).length)
 
-defineExpose({ hasPingNodeErrors, pingNodeErrors })
+defineExpose({ hasPingNodeErrors, hasServerProbeErrors, pingNodeErrors })
 </script>

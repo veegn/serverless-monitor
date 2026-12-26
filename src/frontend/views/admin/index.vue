@@ -128,13 +128,13 @@
         />
 
         <LatencyManagementPanel
+          v-model:server-probe-drafts="serverProbeDrafts"
           :trans="trans"
           :settings="settings"
           :servers="servers"
           :active-tab="activeTab"
           :saving="saving"
           @save-settings="saveSettings"
-          @edit-server="openEditModal"
         />
 
         <SettingsPanel
@@ -754,6 +754,7 @@ const settings = ref({
   auto_register_default_group: 'Default'
 })
 const registrationSettings = ref({ auto_register_enabled: false, auto_register_default_group: 'Default', auto_register_token: '', auto_register_token_expires: 0 })
+const serverProbeDrafts = ref({})
 const apiSecret = ref('')
 const changeAdminPassword = ref(false)
 
@@ -1061,6 +1062,7 @@ const handleApiIndexChange = async (newIndex) => {
 
 const resetAdminContext = () => {
   selectedServers.value = []
+  serverProbeDrafts.value = {}
   showEditModal.value = false
   showDeleteModal.value = false
   showCopyModal.value = false
@@ -1281,6 +1283,23 @@ const saveSettings = async () => {
     return
   }
 
+  const pendingServerProbePayloads = []
+  for (const [serverId, draft] of Object.entries(serverProbeDrafts.value || {})) {
+    const server = servers.value.find(s => s.id === serverId)
+    if (!server) continue
+    const mergedForm = {
+      ...createEditFormFromServer(server),
+      ping_mode: draft.ping_mode === 'icmp' ? 'icmp' : 'tcp',
+      ...Object.fromEntries(PING_NODE_FIELDS.map(field => [field, draft[field] ?? '']))
+    }
+    const built = buildEditPayloadFromForm(mergedForm)
+    if (built.error) {
+      validationError.value = `${server.name}: ${built.error}`
+      return
+    }
+    pendingServerProbePayloads.push({ serverId, serverName: server.name, payload: built.payload })
+  }
+
   const themeOptionsResult = parseThemeOptions(settings.value.theme_options)
   if (!themeOptionsResult.valid) {
     settingsPanelRef.value?.revealAppearanceAdvanced()
@@ -1370,11 +1389,30 @@ const saveSettings = async () => {
   try {
     const result = await adminApiForSite(data)
     if (!result.error) {
-      saveResult.value = { success: true }
+      let failedProbeError = null
+      const remainingDrafts = { ...(serverProbeDrafts.value || {}) }
+      for (const item of pendingServerProbePayloads) {
+        const probeRes = await adminApiForSite(item.payload)
+        if (probeRes.error) {
+          failedProbeError = `${item.serverName}: ${getMessage(probeRes.error) || 'fail'}`
+          break
+        }
+        delete remainingDrafts[item.serverId]
+      }
+      serverProbeDrafts.value = remainingDrafts
+
       applyMikusThemeOptions(themeOptionsResult.value)
       clearAdminPasswordInputs()
       changeAdminPassword.value = false
-      loadSettings()
+      await loadSettings()
+      if (pendingServerProbePayloads.length > 0) {
+        await loadServers()
+      }
+      if (failedProbeError) {
+        saveResult.value = { success: false, error: failedProbeError }
+      } else {
+        saveResult.value = { success: true }
+      }
     } else {
       saveResult.value = { success: false, error: getMessage(result.error) || 'fail' }
     }
@@ -1798,6 +1836,11 @@ const saveEdit = async () => {
   try {
     const result = await adminApiForSite(data)
     if (!result.error) {
+      if (serverProbeDrafts.value?.[editForm.value.id]) {
+        const nextDrafts = { ...serverProbeDrafts.value }
+        delete nextDrafts[editForm.value.id]
+        serverProbeDrafts.value = nextDrafts
+      }
       saveResult.value = { success: true, message: getMessage(result.data.message) || trans.value.serverEdited }
       cancelAutoUpdateWarning()
       showEditModal.value = false
