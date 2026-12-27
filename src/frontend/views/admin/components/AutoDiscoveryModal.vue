@@ -10,6 +10,38 @@
         {{ trans.autoDiscoveryDesc || '在目标机器直接执行此命令，探针启动后将通过授权 Key 自动注册并上线，无需预先在后台录入服务器。' }}
       </div>
 
+      <!-- Inline auto-register configuration (closed loop inside deployment modal) -->
+      <div class="auto-discovery-config-box mb-3">
+        <div class="form-row" style="align-items: flex-end;">
+          <div class="form-group flex-1 mb-0">
+            <div class="checkbox-item no-margin" style="padding: 6px 0;">
+              <input type="checkbox" id="modal_auto_register_enabled" v-model="draftEnabled">
+              <label for="modal_auto_register_enabled"><b>{{ trans.enableAutoRegister || '启用探针自动注册' }}</b></label>
+              <HelpTooltip :text="trans.autoRegisterTip || '开启后，探针使用有效授权 Key 上报未录入的节点时，将自动入库上线并初始化节点配置。'" />
+            </div>
+          </div>
+          <div class="form-group flex-1 mb-0">
+            <label class="form-label">{{ trans.autoRegisterDefaultGroup || '默认服务器分组' }}</label>
+            <div class="flex" style="gap: 6px;">
+              <input
+                type="text"
+                v-model.trim="draftDefaultGroup"
+                class="form-input flex-1"
+                placeholder="Default"
+              >
+              <button
+                type="button"
+                class="btn btn-sm btn-primary flex-shrink-0"
+                :disabled="savingConfig || !hasConfigChanges"
+                @click="handleSaveAutoRegisterConfig"
+              >
+                {{ savingConfig ? '...' : trans.save }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Warning if auto registration is disabled -->
       <div v-if="!isAutoRegisterEnabled" class="alert alert-info mb-3">
         <div class="flex items-center justify-between width-full">
@@ -156,9 +188,6 @@
           <button @click="handleCopy" class="btn btn-primary">
             {{ copiedCmd ? '✅ ' + trans.copied : '📋 ' + (trans.clickToCopy || '一键复制命令') }}
           </button>
-          <button @click="$emit('go-to-settings')" class="btn btn-secondary">
-            ⚙️ {{ trans.autoRegisterSettings || '详细设置' }}
-          </button>
         </div>
         <button @click="$emit('close')" class="btn">{{ trans.cancel || '关闭' }}</button>
       </div>
@@ -183,8 +212,8 @@ const emit = defineEmits([
   'close',
   'generate-token',
   'enable-auto-register',
-  'alert-message',
-  'go-to-settings'
+  'save-auto-register-config',
+  'alert-message'
 ])
 
 const targetOs = ref('linux')
@@ -195,6 +224,42 @@ const autoUpdate = ref(false)
 const tokenVisible = ref(false)
 const copiedCmd = ref(false)
 const enablingAutoRegister = ref(false)
+const savingConfig = ref(false)
+const draftEnabled = ref(false)
+const draftDefaultGroup = ref('Default')
+
+const syncConfigDraft = () => {
+  draftEnabled.value = props.settings?.auto_register_enabled === true || props.settings?.auto_register_enabled === 'true'
+  draftDefaultGroup.value = String(props.settings?.auto_register_default_group || 'Default').trim() || 'Default'
+}
+
+const hasConfigChanges = computed(() => {
+  const currentEnabled = props.settings?.auto_register_enabled === true || props.settings?.auto_register_enabled === 'true'
+  const currentGroup = String(props.settings?.auto_register_default_group || 'Default').trim() || 'Default'
+  const nextGroup = String(draftDefaultGroup.value || 'Default').trim() || 'Default'
+  return draftEnabled.value !== currentEnabled || nextGroup !== currentGroup
+})
+
+const handleSaveAutoRegisterConfig = () => {
+  if (savingConfig.value) return
+  savingConfig.value = true
+  try {
+    emit('save-auto-register-config', {
+      auto_register_enabled: draftEnabled.value,
+      auto_register_default_group: String(draftDefaultGroup.value || 'Default').trim() || 'Default'
+    })
+  } finally {
+    setTimeout(() => {
+      savingConfig.value = false
+    }, 600)
+  }
+}
+
+watch(
+  () => [props.settings?.auto_register_enabled, props.settings?.auto_register_default_group],
+  () => syncConfigDraft(),
+  { immediate: true }
+)
 
 const currentTime = ref(Date.now())
 let timer = null

@@ -638,10 +638,13 @@ body::before {
     padding: 3px;
     margin-bottom: 20px;
     width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 .tab-btn {
-    padding: 8px 20px;
+    padding: 8px 16px;
     border: none;
     background: transparent;
     color: var(--text-secondary);
@@ -653,6 +656,8 @@ body::before {
     transition: all 0.2s;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .tab-btn::before {
@@ -2897,6 +2902,54 @@ body::before {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+.section-title-between {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.section-title-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-immediate-badge {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-secondary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 3px 8px;
+}
+
+.appearance-visibility-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 12px 14px;
+    margin-top: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-primary);
+}
+
+.system-key-divider {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.auto-discovery-config-box {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-primary);
 }
 
 .section-subtitle {

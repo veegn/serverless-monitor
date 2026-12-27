@@ -93,9 +93,24 @@
           >{{ trans.latencyManagement }}</button>
           <button
             class="tab-btn"
-            :class="{ active: activeTab === 'settings' }"
-            @click="activeTab = 'settings'"
-          >{{ trans.settings }}</button>
+            :class="{ active: activeTab === 'alerts' }"
+            @click="activeTab = 'alerts'"
+          >{{ trans.alertsTab }}</button>
+          <button
+            class="tab-btn"
+            :class="{ active: activeTab === 'appearance' }"
+            @click="activeTab = 'appearance'"
+          >{{ trans.appearanceTab }}</button>
+          <button
+            class="tab-btn"
+            :class="{ active: activeTab === 'system' }"
+            @click="activeTab = 'system'"
+          >{{ trans.systemTab }}</button>
+          <button
+            class="tab-btn"
+            :class="{ active: activeTab === 'maintenance' }"
+            @click="activeTab = 'maintenance'"
+          >{{ trans.maintenanceTab }}</button>
         </div>
 
         <ServerTable
@@ -137,32 +152,58 @@
           @save-settings="saveSettings"
         />
 
-        <SettingsPanel
-          ref="settingsPanelRef"
+        <AlertsSettingsPanel
+          ref="alertsPanelRef"
           :trans="trans"
           :settings="settings"
           :servers="servers"
           :password-visible="passwordVisible"
           :active-tab="activeTab"
+          :saving="saving"
+          :test-notification-loading="testNotificationLoading"
+          @toggle-password="togglePassword"
+          @save-settings="saveSettings"
+          @send-test-notification="sendTestNotification"
+        />
+
+        <AppearanceSettingsPanel
+          ref="appearancePanelRef"
+          :trans="trans"
+          :settings="settings"
+          :active-tab="activeTab"
           :selected-api-base="selectedApiBase"
           :current-origin="currentOrigin"
           :saving="saving"
-          :change-admin-password="changeAdminPassword"
-          :test-notification-loading="testNotificationLoading"
-          :db-loading="dbLoading"
           :selected-api-index="selectedApiIndex"
-          @toggle-password="togglePassword"
-          @toggle-admin-password-change="toggleAdminPasswordChange"
           @save-settings="saveSettings"
           @upload-bg="uploadBg"
           @upload-bg-mobile="uploadBgMobile"
           @upload-favicon="uploadFavicon"
-          @send-test-notification="sendTestNotification"
-          @open-auto-discovery="openAutoDiscoveryModal"
           @theme-applied="settings.theme_url = $event"
           @theme-options-applied="handleThemeOptionsApplied"
-          @open-db-modal="openDbModal"
           @alert-message="alertMessage = $event"
+        />
+
+        <SystemSettingsPanel
+          :trans="trans"
+          :settings="settings"
+          :password-visible="passwordVisible"
+          :active-tab="activeTab"
+          :saving="saving"
+          :change-admin-password="changeAdminPassword"
+          :db-loading="dbLoading"
+          @toggle-password="togglePassword"
+          @toggle-admin-password-change="toggleAdminPasswordChange"
+          @save-settings="saveSettings"
+          @open-db-modal="openDbModal"
+        />
+
+        <MaintenancePanel
+          :trans="trans"
+          :active-tab="activeTab"
+          :db-loading="dbLoading"
+          :selected-api-index="selectedApiIndex"
+          @open-db-modal="openDbModal"
         />
       </div>
 
@@ -257,8 +298,8 @@
         @close="showAutoDiscoveryModal = false"
         @generate-token="handleGenerateAutoRegisterToken"
         @enable-auto-register="handleEnableAutoRegister"
+        @save-auto-register-config="handleSaveAutoRegisterConfig"
         @alert-message="alertMessage = $event"
-        @go-to-settings="goToAutoRegisterSettings"
       />
 
       <div id="dbModal" class="modal-overlay" :class="{ active: showDbModal }">
@@ -398,7 +439,10 @@ import HelpTooltip from '../../components/HelpTooltip.vue'
 import AdminLogin from './components/AdminLogin.vue'
 import ServerTable from './components/ServerTable.vue'
 import LatencyManagementPanel from './components/LatencyManagementPanel.vue'
-import SettingsPanel from './components/SettingsPanel.vue'
+import AlertsSettingsPanel from './components/AlertsSettingsPanel.vue'
+import AppearanceSettingsPanel from './components/AppearanceSettingsPanel.vue'
+import SystemSettingsPanel from './components/SystemSettingsPanel.vue'
+import MaintenancePanel from './components/MaintenancePanel.vue'
 import EditServerModal from './components/EditServerModal.vue'
 import BatchEditServersModal from './components/BatchEditServersModal.vue'
 import DeleteServerModal from './components/DeleteServerModal.vue'
@@ -883,7 +927,8 @@ const testNotificationLoading = ref(false)
 
 const saveResult = ref(null)
 
-const settingsPanelRef = ref(null)
+const alertsPanelRef = ref(null)
+const appearancePanelRef = ref(null)
 
 const showCopyModal = ref(false)
 const copyServerId = ref('')
@@ -1302,21 +1347,25 @@ const saveSettings = async () => {
 
   const themeOptionsResult = parseThemeOptions(settings.value.theme_options)
   if (!themeOptionsResult.valid) {
-    settingsPanelRef.value?.revealAppearanceAdvanced()
+    activeTab.value = 'appearance'
+    appearancePanelRef.value?.revealAppearanceAdvanced()
     validationError.value = trans.value.invalidThemeOptionsFormat
     return
   }
 
-  if (settingsPanelRef.value) {
-    const cspStaticValid = settingsPanelRef.value.validateCspField('csp_static')
-    const cspApiValid = settingsPanelRef.value.validateCspField('csp_api')
+  if (appearancePanelRef.value) {
+    const cspStaticValid = appearancePanelRef.value.validateCspField('csp_static')
+    const cspApiValid = appearancePanelRef.value.validateCspField('csp_api')
     if (!cspStaticValid || !cspApiValid) {
+      activeTab.value = 'appearance'
       return
     }
-    if (!settingsPanelRef.value.validateSmtpFields()) {
-      validationError.value = trans.value.smtpConfigInvalid || 'SMTP configuration is incomplete, please check the SMTP settings'
-      return
-    }
+  }
+
+  if (alertsPanelRef.value && !alertsPanelRef.value.validateSmtpFields()) {
+    activeTab.value = 'alerts'
+    validationError.value = trans.value.smtpConfigInvalid || 'SMTP configuration is incomplete, please check the SMTP settings'
+    return
   }
 
   saving.value = true
@@ -2146,7 +2195,7 @@ const closeDbModal = () => {
 
 const sendTestNotification = async () => {
   if (testNotificationLoading.value) return
-  if (settingsPanelRef.value && !settingsPanelRef.value.validateSmtpFields()) {
+  if (alertsPanelRef.value && !alertsPanelRef.value.validateSmtpFields()) {
     return
   }
   testNotificationLoading.value = true
@@ -2238,10 +2287,29 @@ const handleEnableAutoRegister = async () => {
   }
 }
 
-const goToAutoRegisterSettings = () => {
-  showAutoDiscoveryModal.value = false
-  activeTab.value = 'settings'
-  nextTick(() => settingsPanelRef.value?.showRegistrationSettings())
+const handleSaveAutoRegisterConfig = async ({ auto_register_enabled, auto_register_default_group }) => {
+  const normalizedEnabled = Boolean(auto_register_enabled)
+  const normalizedGroup = String(auto_register_default_group || 'Default').trim().slice(0, 50) || 'Default'
+  try {
+    const result = await adminApiForSite({
+      action: 'save_settings',
+      settings: {
+        auto_register_enabled: normalizedEnabled ? 'true' : 'false',
+        auto_register_default_group: normalizedGroup
+      }
+    })
+    if (!result.error) {
+      registrationSettings.value.auto_register_enabled = normalizedEnabled
+      registrationSettings.value.auto_register_default_group = normalizedGroup
+      settings.value.auto_register_enabled = normalizedEnabled
+      settings.value.auto_register_default_group = normalizedGroup
+      alertMessage.value = trans.value.settingsSaved || trans.value.updateSuccess || '已保存'
+    } else {
+      alertMessage.value = getMessage(result.error) || trans.value.operationFailed
+    }
+  } catch (e) {
+    alertMessage.value = e?.message || trans.value.operationFailed
+  }
 }
 
 watch(() => route.query.apiIndex, async (value) => {

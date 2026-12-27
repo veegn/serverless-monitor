@@ -180,6 +180,13 @@
       <line x1="12" y1="8" x2="12.01" y2="8" />
     </g>
 
+    <!-- Sparkles / Theme Store -->
+    <g v-else-if="name === 'sparkles'">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+      <path d="M19 3v3" />
+      <path d="M17.5 4.5h3" />
+    </g>
+
     <!-- Circle (empty status) -->
     <g v-else-if="name === 'circle'">
       <circle cx="12" cy="12" r="9" />
